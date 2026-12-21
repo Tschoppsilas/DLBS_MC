@@ -20,6 +20,12 @@ pip install -r requirements.txt
 - `models/` – vortrainierte Gewichte (nicht im Git)
 - `outputs/` – Trainingsläufe, Plots, Logs (nicht im Git)
 
+## Trainingsläufe
+- Das Notebook trainiert alle Konfigurationen mit 3 Seeds (42, 43, 44) und speichert sie in `outputs/runs/<lauf>_s<seed>/`. Fertige Läufe erkennt `trainiere` an der Datei `fertig.txt` und überspringt sie.
+- Dauer: rund 30 Minuten pro Lauf (100 Epochen, RTX 4050 mit 6 GB), mit Augmentation rund 40 Minuten. Ein vollständiges "Restart & Run All" ohne vorhandene Läufe dauert mehrere Stunden.
+- Hinweis zu Windows und Ultralytics: `PIN_MEMORY=False` und `workers=4` (im Setup gesetzt).
+- Alle Läufe nutzen den von Ultralytics automatisch gewählten Optimizer (AdamW, `lr0 = 0.00125`), ausser die Lernratensuche in Kapitel 6.
+
 ## Abgabe
 Notebook sauber durchlaufen lassen (Kernel → Restart & Run All), dann als HTML exportieren:
 ```powershell
