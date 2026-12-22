@@ -1,6 +1,6 @@
 # Notizen DLBS Mini-Challenge
 
-Stand: 21.12.2026. Kapitel 0 bis 5 im Notebook sind fertig, Kapitel 6 (Tune, Lernraten-Suche) läuft, danach Kapitel 7 (Testset). Abgabe M4: **10.1.2027** (Sonntag), Ziel fertig bis Fr 8.1.
+Stand: 22.12.2026. Kapitel 0 bis 7 im Notebook sind gerechnet (Testset einmal ausgewertet, nichts mehr ändern), offen sind Diskussion 7.5 und der Report. Abgabe M4: **10.1.2027** (Sonntag), Ziel fertig bis Fr 8.1.
 
 ## Termine
 - M2 Lernaustausch: **1.12.2026**. 10 Min Demo + 5 Min Q&A. Inhalt: Problemstellung und Anwendungsfall, Dateninspektion, Baseline bis zum Overfitting-Stadium.
@@ -36,6 +36,17 @@ Stand: 21.12.2026. Kapitel 0 bis 5 im Notebook sind fertig, Kapitel 6 (Tune, Ler
 - Ergebnis (mAP50-95 Valid, Seed 42): 0.00015: 0.658; 0.00075: 0.677; 0.00125 (Referenz aug): 0.681; 0.00248: 0.676; 0.00353: 0.681; 0.00521: 0.679; 0.00894: 0.672 (Referee-AP50 0.871 statt 0.906).
 - Plateau von 0.00075 bis 0.0052, nur die Extremwerte sind schlechter. 0.00353 und die Referenz sind auf drei Stellen gleich (0.681, aus results.csv 0.6809 vs. 0.6800); `idxmax` nimmt bei Gleichstand die Referenz. Keine Bestätigung mit Seeds 43/44, `aug` bleibt das getunte Modell (kein Gewinn durch Tuning).
 - `trainiere(lauf, seeds=TRAIN_SEEDS, **kwargs)` überspringt Läufe mit `fertig.txt`.
+
+## Ergebnisse Testset (Kapitel 7, 22.12., einmal ausgewertet)
+| Test (Mittel ± Std, 3 Seeds) | mAP50-95 | goal | goalie | player | referee |
+|---|---|---|---|---|---|
+| Baseline | 0.397 ± 0.021 | 0.675 ± 0.057 | 0.541 ± 0.033 | 0.888 ± 0.005 | 0.664 ± 0.023 |
+| Augmentation (Endmodell) | 0.526 ± 0.014 | 0.811 ± 0.054 | 0.716 ± 0.052 | 0.941 ± 0.003 | 0.843 ± 0.013 |
+- Endmodell gegen Baseline (mAP50-95): +0.129, Welch p = 0.0016. COCO-Referenz auf Test (person): AP50 0.496, mAP50-95 0.170 (Valid: 0.482 / 0.168).
+- **H1 bestätigt:** Lücke Player minus Referee beim Endmodell 9.8 Pp (Seeds 10.4 / 10.7 / 8.3), Baseline 22.4 Pp.
+- **H2 verworfen:** In allen Seeds und bei beiden Modellen hat goalie den tiefsten AP50 (Endmodell 0.716), referee liegt darüber (0.843).
+- Konfusionsmatrix Test (Endmodell Seed 42, normiert pro wahre Klasse): goal 0.77, goalie 0.65 (25 % als player), player 0.97, referee 0.78 (20 % als player); 71 % der falsch positiven Boxen sind player.
+- Alle Klassen unter den Valid-Werten, am stärksten goal (0.988 auf 0.811) und goalie (0.890 auf 0.716). Valid = zwei Videos und für die Modellwahl benutzt, Test = viele kleine Quellen. Auf Valid war die Lücke Player/Referee mit 4.6 Pp kleiner als auf Test.
 
 ## Stichpunkte für die Diskussion (Report, 450 Wörter, erst nach dem Test schreiben)
 - Baseline: Overfitting ab Epoche 17-22; Referee 31 % und Goalie 25 % werden als Player erkannt.
