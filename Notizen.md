@@ -31,9 +31,10 @@ Stand: 21.12.2026. Kapitel 0 bis 5 im Notebook sind fertig, Kapitel 6 (Tune, Ler
 - Bilder (5.5/5.6, Seed 42): Augmentation findet in 39 von 188 Valid-Bildern mit Referee mehr Referee-Boxen als die Baseline, in 24 weniger, in 125 gleich viele. Gewinne vor allem bei am Bildrand angeschnittenen Referees, aber auch falsch positive Boxen. Kleine Referees in Spielergruppen bleiben schwierig.
 - Wichtig: Mit `optimizer=auto` ignoriert Ultralytics `lr0` und nimmt AdamW mit lr 0.00125, momentum 0.9 (Log und `lr/pg0` in results.csv). Alle Läufe bis Kapitel 5 nutzen das. Im Report bei den Parametern erwähnt.
 
-## Kapitel 6 Tune (läuft seit 21.12.)
-- Random Search über `lr0`: 6 Werte log-uniform aus [1e-4, 1e-2] (`default_rng(SEED)`), je 1 Training mit Seed 42, Augmentation an, `optimizer="AdamW"`, `momentum=0.9`. Referenz `aug_s42` (0.00125). Läufe in `outputs/runs/lr_<lr>_s42`, rund 40 Min pro Lauf.
-- Danach: beste Lernrate mit Seeds 43 und 44 bestätigen und mit `aug` vergleichen (Welch-Test, 1 Vergleich). Seed 42 diente der Auswahl, der Vergleich ist leicht optimistisch (in der Diskussion erwähnen). Gewinnt die Referenz, ist `aug` das getunte Modell.
+## Kapitel 6 Tune (Suche fertig, 22.12.)
+- Random Search über `lr0`: 6 Werte log-uniform aus [1e-4, 1e-2] (`default_rng(SEED)`), je 1 Training mit Seed 42, Augmentation an, `optimizer="AdamW"`, `momentum=0.9`. Läufe in `outputs/runs/lr_<lr>_s42`, rund 30 bis 34 Min pro Lauf.
+- Ergebnis (mAP50-95 Valid, Seed 42): 0.00015: 0.658; 0.00075: 0.677; 0.00125 (Referenz aug): 0.681; 0.00248: 0.676; 0.00353: 0.681; 0.00521: 0.679; 0.00894: 0.672 (Referee-AP50 0.871 statt 0.906).
+- Plateau von 0.00075 bis 0.0052, nur die Extremwerte sind schlechter. 0.00353 und die Referenz sind auf drei Stellen gleich (0.681, aus results.csv 0.6809 vs. 0.6800); `idxmax` nimmt bei Gleichstand die Referenz. Keine Bestätigung mit Seeds 43/44, `aug` bleibt das getunte Modell (kein Gewinn durch Tuning).
 - `trainiere(lauf, seeds=TRAIN_SEEDS, **kwargs)` überspringt Läufe mit `fertig.txt`.
 
 ## Stichpunkte für die Diskussion (Report, 450 Wörter, erst nach dem Test schreiben)
@@ -42,7 +43,8 @@ Stand: 21.12.2026. Kapitel 0 bis 5 im Notebook sind fertig, Kapitel 6 (Tune, Ler
 - Weight Decay und Early Stopping ohne Effekt.
 - Bildbeispiele: angeschnittene Referees am Rand besser, aber auch falsch positive; kleine Referees in Gruppen schwierig.
 - Grenzen: 3 Seeds, Valid nur zwei Videos, Seed 42 für die Auswahl der Lernrate, Epochenzahl nicht getestet (beste Epoche 87-90 von 100), Test aus vielen kleinen Gruppen, ein Spiel macht 53 % des Trainings aus.
-- Offen bis nach dem Test: H1, H2, Wirkung des Tunings.
+- Tuning: Lernrate im Bereich 0.00075 bis 0.0052 ohne Einfluss, Standardwert von Ultralytics bereits gut; kein Gewinn durch Tuning.
+- Offen bis nach dem Test: H1, H2.
 
 ## Entscheidungen zum Split (Kapitel 2)
 - Mitgelieferter Roboflow-Split wird nicht verwendet: 14 von 23 Gruppen liegen in mehreren Splits, 68 % der Bilder betroffen.
@@ -64,7 +66,7 @@ Stand: 21.12.2026. Kapitel 0 bis 5 im Notebook sind fertig, Kapitel 6 (Tune, Ler
 8. **Aufwand abschätzen:** Zeit pro Epoche mit einem kurzen Probelauf messen, dann Läufe planen (3 Seeds pro Konfiguration, max. 100 Epochen).
 
 ## Nächste Schritte
-1. Kapitel 6 abschliessen: Suche auswerten (6.2), beste Lernrate mit Seeds 43/44 bestätigen, Diskussion Tune.
+1. Kapitel 6 abschliessen: Diskussion Tune eintragen (6.5), Ausgaben von 6.2 und 6.3 leeren.
 2. Kapitel 7: Endmodelle einmal auf dem Testset auswerten (inkl. COCO-Referenz auf Test mit `baue_person_split`), H1 und H2 prüfen, Konfusionsmatrix.
 3. Im Proposal nachsehen, ob für Kapitel 4 ein zweites Modell (Bonus, z. B. `yolo26s`) versprochen wurde (optional).
 4. Report: Problem, Daten, Methoden stehen als Entwurf, Ergebnisse (Baseline und Regularisierung) stehen, offen: Tuning und Test in Ergebnisse, Diskussion (450), Reflexion mit Selbstbewertung (150, je Rubrik-Kategorie), Literaturverzeichnis, Workflow-Abbildung (`workflow.tex`, Boxen 6/7 aktualisiert).
